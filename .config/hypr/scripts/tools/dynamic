@@ -11,6 +11,62 @@ import socket
 import select
 from pathlib import Path
 from typing import Optional, Dict, Any, List
+import unicodedata
+
+def sanitize_display_text(text: str) -> str:
+    """Sanitizes text for safe 1-line status bar display in Waybar,
+    preventing vertical bar height expansion from tall glyphs, newlines, and zalgo."""
+    if not text:
+        return ""
+    # 1. Replace tall Tibetan brackets used in memes/kaomojis with standard brackets
+    text = (
+        text.replace("༼", "(")
+            .replace("༽", ")")
+            .replace("༺", "«")
+            .replace("༻", "»")
+    )
+    # 2. Strip scripts with extreme vertical ascender/descender metrics (Tibetan, Burmese)
+    text = re.sub(r"[\u0f00-\u0fff\u1000-\u109f]", "", text)
+    # 3. Replace all newlines, carriage returns, tabs, and non-standard line breaks with spaces
+    text = re.sub(r"[\r\n\v\f\u0085\u2028\u2029\t]+", " ", text)
+    # 4. Strip ANSI escape sequences and non-printable control characters
+    text = re.sub(r"\x1b\[[0-9;]*[a-zA-Z]", "", text)
+    text = re.sub(r"[\x00-\x08\x0e-\x1f\x7f-\x9f]", "", text)
+    # 5. Strip BiDi override characters
+    text = re.sub(r"[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]", "", text)
+    # 6. Normalize Unicode to NFC
+    text = unicodedata.normalize("NFC", text)
+    # 7. Defang Zalgo: clamp excessive combining marks per base character
+    cleaned_chars = []
+    comb_count = 0
+    for ch in text:
+        cat = unicodedata.category(ch)
+        if cat.startswith("M"):
+            if comb_count < 1:
+                cleaned_chars.append(ch)
+                comb_count += 1
+        else:
+            comb_count = 0
+            cleaned_chars.append(ch)
+    text = unicodedata.normalize("NFC", "".join(cleaned_chars))
+    # 8. Collapse multiple whitespace into single space
+    text = re.sub(r"\s+", " ", text).strip()
+    return text
+
+def split_graphemes(text: str) -> List[str]:
+    """Clusters base characters with combining marks so marquee never splits them."""
+    clusters: List[str] = []
+    current: List[str] = []
+    for ch in text:
+        if (unicodedata.combining(ch) > 0 or unicodedata.category(ch).startswith("M")) and current:
+            current.append(ch)
+        else:
+            if current:
+                clusters.append("".join(current))
+            current = [ch]
+    if current:
+        clusters.append("".join(current))
+    return clusters
 
 STORE_DIR = Path.home() / ".config" / "hypr" / "store"
 OUT_FILE = STORE_DIR / "dynamic_out.txt"
@@ -199,20 +255,22 @@ class Marquee:
         if text != self.current_text:
             self.reset(text)
 
-        if len(text) <= self.max_length:
+        clusters = split_graphemes(text)
+        if len(clusters) <= self.max_length:
             return text
 
         if is_paused:
-            return text[:self.max_length]
+            return "".join(clusters[:self.max_length])
 
         if self.pause_counter > 0:
             self.pause_counter -= 1
-            return text[:self.max_length]
+            return "".join(clusters[:self.max_length])
 
-        loop_str = text + SEPARATOR
-        double_str = loop_str + loop_str
-        frame = double_str[self.index : self.index + self.max_length]
-        self.index = (self.index + 1) % len(loop_str)
+        sep_clusters = split_graphemes(SEPARATOR)
+        loop_clusters = clusters + sep_clusters
+        double_clusters = loop_clusters + loop_clusters
+        frame = "".join(double_clusters[self.index : self.index + self.max_length])
+        self.index = (self.index + 1) % len(loop_clusters)
 
         if self.index == 0:
             self.pause_counter = self.loop_pause
@@ -367,15 +425,18 @@ class DynamicDaemon:
 
         icon, css_class, friendly_name = self.match_app_theme(app_name, summary, body, urgency)
 
+        clean_summary = sanitize_display_text(summary)
+        clean_body = sanitize_display_text(body)
+
         if friendly_name and friendly_name.lower() not in ("notify-send", ""):
-            if summary and body:
-                display_text = f"[{friendly_name}] {summary}: {body}"
-            elif summary:
-                display_text = f"[{friendly_name}] {summary}"
+            if clean_summary and clean_body:
+                display_text = f"[{friendly_name}] {clean_summary}: {clean_body}"
+            elif clean_summary:
+                display_text = f"[{friendly_name}] {clean_summary}"
             else:
-                display_text = f"[{friendly_name}] {body}"
+                display_text = f"[{friendly_name}] {clean_body}"
         else:
-            display_text = f"{summary}: {body}" if (summary and body) else (summary or body)
+            display_text = f"{clean_summary}: {clean_body}" if (clean_summary and clean_body) else (clean_summary or clean_body)
 
         urg_label = urgency.capitalize()
         tooltip_lines = [
@@ -503,8 +564,10 @@ class DynamicDaemon:
 
         tooltip_formatted = "\n".join(tooltip_lines)
 
+        clean_track_title = sanitize_display_text(track_title)
+
         with self.lock:
-            self.media_clean_text = track_title
+            self.media_clean_text = clean_track_title
             self.media_track = track
             self.media_artist = artist
             self.media_duration_str = duration_str

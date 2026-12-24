@@ -21,7 +21,7 @@ window#waybar {
   font-weight: bold;
   padding: 4px 14px;
   border-radius: 15px;
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: @pill_bg;
   color: @background;
   margin: 10px 10px 10px 0;
   font-size: 15px;
@@ -34,7 +34,7 @@ window#waybar {
 #network:hover,
 #pulseaudio:hover,
 #bluetooth:hover {
-  background-color: rgba(255, 255, 255, 0.25);
+  background-color: @pill_hover;
 }
 
 #custom-dynamic_pill {
@@ -44,7 +44,7 @@ window#waybar {
   border-radius: 15px;
   border: none;
   box-shadow: none;
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: @pill_bg;
   color: @background;
   font-family: "JetBrainsMono Nerd Font", monospace;
   font-size: 15px;
@@ -53,13 +53,13 @@ window#waybar {
 }
 
 #custom-dynamic_pill:hover {
-  background-color: rgba(255, 255, 255, 0.2);
+  background-color: @pill_ws;
 }
 
 #custom-dynamic_pill.idle {
   min-width: 210px;
   margin: 10px 10px;
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: @pill_bg;
   color: @background;
 }
 
@@ -83,7 +83,7 @@ window#waybar {
 }
 
 #custom-dynamic_pill.paused {
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: @pill_bg;
   border: none;
   border-radius: 15px;
   color: @background;
@@ -91,7 +91,7 @@ window#waybar {
 
 #custom-dynamic_pill.volume,
 #custom-dynamic_pill.volume-hud {
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: @pill_bg;
   border: none;
   border-radius: 15px;
   color: @background;
@@ -145,7 +145,7 @@ window#waybar {
 }
 
 #workspaces button {
-  background-color: rgba(255, 255, 255, 0.2);
+  background-color: @pill_ws;
   border-radius: 15px;
   margin-right: 12px;
   padding: 4px 14px;
@@ -156,7 +156,7 @@ window#waybar {
 }
 
 #workspaces button:hover {
-  background-color: rgba(255, 255, 255, 0.25);
+  background-color: @pill_hover;
 }
 
 #workspaces button.active {
@@ -216,7 +216,7 @@ window#waybar {
 }
 
 #bluetooth:hover {
-  background-color: rgba(255, 255, 255, 0.25);
+  background-color: @pill_hover;
 }
 
 #bluetooth.connected {
@@ -236,7 +236,7 @@ window#waybar {
 }
 
 #clock:hover {
-  background-color: rgba(255, 255, 255, 0.25);
+  background-color: @pill_hover;
 }
 
 #clock label {
@@ -263,7 +263,7 @@ window#waybar {
 }
 
 #network:hover {
-  background-color: rgba(255, 255, 255, 0.25);
+  background-color: @pill_hover;
 }
 
 #network.disabled {
@@ -273,8 +273,8 @@ window#waybar {
 #network.disconnected {
   background: radial-gradient(
     circle,
-    rgba(255, 255, 255, 0.2) 0%,
-    rgba(255, 255, 255, 0.05) 100%
+    @pill_ws 0%,
+    @pill_bg 100%
   );
 }
 
@@ -285,7 +285,7 @@ window#waybar {
 }
 
 #network.ethernet {
-  background-color: rgba(255, 255, 255, 0.15);
+  background-color: @pill_bg;
 }
 
 #pulseaudio {
@@ -295,7 +295,7 @@ window#waybar {
 }
 
 #pulseaudio:hover {
-  background-color: rgba(255, 255, 255, 0.25);
+  background-color: @pill_hover;
 }
 
 #pulseaudio.muted {

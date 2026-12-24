@@ -2,14 +2,16 @@
 IMG="$1"
 SCRIPTS_DIR="$(dirname "$(readlink -f "$0")")"
 
-sed -i 's/palette = ".*/palette = "light"/' ~/.config/wallust/wallust.toml
+if [ -z "$IMG" ] || [ ! -f "$IMG" ]; then
+    exit 1
+fi
 
-wallust run -s "$IMG"
+matugen image -t scheme-smart -m smart --source-color-index 0 "$IMG"
 
 sleep 0.05
 
 hyprctl reload
-killall -SIGUSR2 waybar
-swaync-client -rs
+killall -SIGUSR2 waybar 2>/dev/null || true
+swaync-client -rs 2>/dev/null || true
 
 nice -n 19 "$SCRIPTS_DIR/sddm_blur.sh" "$IMG" &

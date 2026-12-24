@@ -1,7 +1,31 @@
+local ensure_tools = {
+  "tree-sitter-cli",
+  "csharp-language-server",
+  "csharpier",
+  "clangd",
+  "clang-format",
+  "jdtls",
+  "google-java-format",
+  "prettier",
+  "stylua",
+}
+
+local function install_missing_tools()
+  local mr = require("mason-registry")
+  mr.refresh(function()
+    for _, tool in ipairs(ensure_tools) do
+      local ok, pkg = pcall(mr.get_package, tool)
+      if ok and not pkg:is_installed() then
+        pkg:install()
+      end
+    end
+  end)
+end
+
 return {
   {
     "williamboman/mason.nvim",
-    cmd = "Mason",
+    cmd = { "Mason", "MasonInstall", "MasonUpdate", "MasonToolsInstall" },
     keys = { { "<leader>lm", "<cmd>Mason<cr>", desc = "Mason" } },
     build = ":MasonUpdate",
     opts = {
@@ -13,33 +37,17 @@ return {
           package_uninstalled = "✗",
         },
       },
-      ensure_installed = {
-        "csharp-language-server",
-        "omnisharp",
-        "csharpier",
-        "clangd",
-        "clang-format",
-        "jdtls",
-        "google-java-format",
-        "prettier",
-        "stylua",
-      },
     },
     config = function(_, opts)
       require("mason").setup(opts)
-      local mr = require("mason-registry")
-      mr.refresh(function()
-        for _, tool in ipairs(opts.ensure_installed) do
-          local ok, p = pcall(mr.get_package, tool)
-          if ok and not p:is_installed() then
-            p:install()
-          end
-        end
-      end)
+      vim.api.nvim_create_user_command("MasonToolsInstall", install_missing_tools, {
+        desc = "Install missing Mason CLI/LSP/formatter tools",
+      })
     end,
   },
   {
     "williamboman/mason-lspconfig.nvim",
+    lazy = true,
     dependencies = {
       "williamboman/mason.nvim",
       "neovim/nvim-lspconfig",
@@ -47,7 +55,6 @@ return {
     opts = {
       ensure_installed = {
         "clangd",
-        "omnisharp",
         "csharp_ls",
         "jdtls",
         "ts_ls",
@@ -55,7 +62,9 @@ return {
         "cssls",
         "lua_ls",
       },
-      automatic_installation = true,
+      automatic_enable = {
+        exclude = { "omnisharp", "stylua" },
+      },
     },
   },
   {
@@ -78,8 +87,9 @@ return {
       {
         "<leader>lf",
         function()
-          require("conform").format({ async = true, lsp_fallback = true })
+          require("conform").format({ async = true, lsp_format = "fallback" })
         end,
+        mode = { "n", "v" },
         desc = "Format buffer",
       },
     },
@@ -99,7 +109,7 @@ return {
       },
       format_on_save = {
         timeout_ms = 1000,
-        lsp_fallback = true,
+        lsp_format = "fallback",
       },
     },
   },

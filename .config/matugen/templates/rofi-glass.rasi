@@ -1,0 +1,8 @@
+* {
+    background: {{colors.surface.default.rgba | set_alpha: 0.6}};
+    background-alt: {{colors.surface_container_high.default.rgba | set_alpha: 0.4}};
+    foreground: {{colors.on_surface.default.hex}};
+    selected: {{colors.primary.default.rgba | set_alpha: 0.8}};
+    active-foreground: {{colors.on_primary.default.hex}};
+    border-color: rgba(255, 255, 255, 0.15);
+}

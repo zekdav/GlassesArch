@@ -1,17 +1,8 @@
-hl.config({
-	plugin = {
-		scrolloverview = {
-			gesture_distance = 300,
-			scale = 0.5,
-			workspace_gap = 100,
-			layout = "vertical",
-			wallpaper = 2,
-			blur = true,
+if hl.plugin.hyprglass then
+	local hg = hl.plugin.hyprglass
 
-			shadow = {
-				enabled = true,
-				range = 50,
-			},
-		},
-	},
-})
+	hg.layer("waybar")
+	hg.layer("rofi")
+	hg.layer("swaync")
+	hg.layer("hl.plugin.scrolloverview")
+end

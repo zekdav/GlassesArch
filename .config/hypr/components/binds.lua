@@ -2,6 +2,12 @@ local M = "SUPER"
 
 hl.bind(M .. " + RETURN", hl.dsp.exec_cmd("kitty"))
 hl.bind(M .. " + B", hl.dsp.exec_cmd("firefox-developer-edition"))
+hl.bind(
+	"SUPER + O",
+	hl.dsp.exec_cmd(
+		[[sh -c 'grim -g "$(slurp)" - | tesseract stdin stdout -l rus+eng | wl-copy && notify-send "OCR" "Текст скопирован в буфер обмена"']]
+	)
+)
 hl.bind(M .. " + E", hl.dsp.exec_cmd("kitty -e yazi"))
 hl.bind(M .. " + W", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/hypr/scripts/cycle_wall.sh"))
 

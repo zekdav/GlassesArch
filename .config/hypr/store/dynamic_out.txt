@@ -1,1 +1,1 @@
-{"text": "󰄵  Notification Center", "class": "idle", "tooltip": "󰂚 SwayNC Notification Center\nClick: Open SwayNC\nScroll: Adjust Volume"}
+{"text": "  HYbrland sTUDIO : r/hyprland", "class": "paused", "tooltip": " Firefox — Paused\n────────────────────────────\n🎵 Track: HYbrland sTUDIO : r/hyprland\n⏱ Time: 00:26/01:30\n   00:26 ━━━━●━━━━━━━━━ 01:30\n Volume: 30%\n────────────────────────────\n󰐊 LMB: Open Notification Center\n󰐮 MMB: Play / Pause\n󰒭 RMB: Next track\n󰝝 Scroll: Volume", "alt": "firefox"}

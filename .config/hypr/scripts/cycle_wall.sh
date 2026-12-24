@@ -6,7 +6,7 @@ flock -n 200 || exit 0
 
 DIR="$HOME/Pictures/wallpapers"
 STATE_FILE="$HOME/.cache/current_wall_state"
-CACHE_DIR="$HOME/.cache/wallust_thumbs"
+CACHE_DIR="$HOME/.cache/matugen_thumbs"
 SCRIPTS_DIR="$(dirname "$(readlink -f "$0")")"
 SOCKET="/tmp/mpv-socket-All"
 

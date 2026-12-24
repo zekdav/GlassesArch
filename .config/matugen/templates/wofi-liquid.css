@@ -1,0 +1,7 @@
+@define-color glass_surface rgba({{primary.r}}, {{primary.g}}, {{primary.b}}, 0.55);
+@define-color glass_edge rgba({{secondary.r}}, {{secondary.g}}, {{secondary.b}}, 0.4);
+@define-color text_primary {{on_surface.hex}};
+@define-color text_secondary {{on_surface_variant.hex}};
+@define-color active_gradient_start {{primary.hex}};
+@define-color active_gradient_end {{tertiary.hex}};
+@define-color input_background rgba(0, 0, 0, 0.2);

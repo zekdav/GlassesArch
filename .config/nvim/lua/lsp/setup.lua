@@ -17,7 +17,14 @@ vim.diagnostic.config({
     prefix = "●",
     severity = { min = vim.diagnostic.severity.WARN },
   },
-  signs = true,
+  signs = {
+    text = {
+      [vim.diagnostic.severity.ERROR] = "󰅚 ",
+      [vim.diagnostic.severity.WARN] = "󰀪 ",
+      [vim.diagnostic.severity.INFO] = "󰋽 ",
+      [vim.diagnostic.severity.HINT] = "󰠠 ",
+    },
+  },
   underline = true,
   update_in_insert = false,
   severity_sort = true,
@@ -29,19 +36,18 @@ vim.diagnostic.config({
   },
 })
 
-for type, icon in pairs({ Error = " ", Warn = " ", Hint = "󰠠 ", Info = " " }) do
-  local hl = "DiagnosticSign" .. type
-  vim.fn.sign_define(hl, { text = icon, texthl = hl, numhl = "" })
-end
-
 vim.api.nvim_create_autocmd("LspAttach", {
   group = vim.api.nvim_create_augroup("UserLspConfig", { clear = true }),
   callback = function(args)
     local bufnr = args.buf
-    local client = vim.lsp.get_client_by_id(args.data.client_id)
 
-    local function map(lhs, rhs, desc)
-      vim.keymap.set("n", lhs, rhs, { noremap = true, silent = true, buffer = bufnr, desc = desc })
+    local function map(lhs, rhs, desc, mode)
+      vim.keymap.set(mode or "n", lhs, rhs, {
+        noremap = true,
+        silent = true,
+        buf = bufnr,
+        desc = desc,
+      })
     end
 
     map("gd", vim.lsp.buf.definition, "LSP definition")
@@ -50,38 +56,16 @@ vim.api.nvim_create_autocmd("LspAttach", {
     map("gr", vim.lsp.buf.references, "LSP references")
     map("gt", vim.lsp.buf.type_definition, "LSP type definition")
     map("K", vim.lsp.buf.hover, "LSP hover")
-    map("<C-k>", vim.lsp.buf.signature_help, "LSP signature")
+    map("<leader>lk", vim.lsp.buf.signature_help, "LSP signature")
     map("<leader>rn", vim.lsp.buf.rename, "LSP rename")
-    vim.keymap.set({ "n", "v" }, "<leader>ca", vim.lsp.buf.code_action, { noremap = true, silent = true, buffer = bufnr, desc = "LSP code action" })
+    map("<leader>ca", vim.lsp.buf.code_action, "LSP code action", { "n", "v" })
     map("<leader>ld", vim.diagnostic.open_float, "LSP diagnostic")
     map("[d", function()
-      if vim.diagnostic.jump then
-        vim.diagnostic.jump({ count = -1 })
-      else
-        vim.diagnostic.goto_prev()
-      end
+      vim.diagnostic.jump({ count = -1 })
     end, "LSP prev diagnostic")
     map("]d", function()
-      if vim.diagnostic.jump then
-        vim.diagnostic.jump({ count = 1 })
-      else
-        vim.diagnostic.goto_next()
-      end
+      vim.diagnostic.jump({ count = 1 })
     end, "LSP next diagnostic")
-    map("<leader>lf", function()
-      local ok, conform = pcall(require, "conform")
-      if ok then
-        conform.format({ bufnr = bufnr, async = true, lsp_fallback = true })
-      else
-        vim.lsp.buf.format({ bufnr = bufnr, async = true })
-      end
-    end, "LSP format")
-
-    if client and client.server_capabilities.documentHighlightProvider then
-      local group = vim.api.nvim_create_augroup("LspHL_" .. bufnr, { clear = true })
-      vim.api.nvim_create_autocmd("CursorHold", { group = group, buffer = bufnr, callback = vim.lsp.buf.document_highlight })
-      vim.api.nvim_create_autocmd("CursorMoved", { group = group, buffer = bufnr, callback = vim.lsp.buf.clear_references })
-    end
   end,
 })
 
@@ -102,21 +86,6 @@ local servers = {
       clangdFileStatus = true,
     },
   },
-  omnisharp = {
-    cmd = { vim.fn.executable("OmniSharp") == 1 and "OmniSharp" or "omnisharp" },
-    enable_roslyn_analyzers = true,
-    organize_imports_on_format = true,
-    enable_import_completion = true,
-    settings = {
-      FormattingOptions = {
-        EnableEditorConfigSupport = true,
-      },
-      RoslynExtensionsOptions = {
-        EnableAnalyzersSupport = true,
-        EnableImportCompletion = true,
-      },
-    },
-  },
   csharp_ls = {
     filetypes = { "cs" },
     init_options = {
@@ -132,6 +101,23 @@ local servers = {
       },
     },
   },
+  ts_ls = {
+    settings = {
+      typescript = {
+        inlayHints = {
+          includeInlayParameterNameHints = "all",
+        },
+      },
+      javascript = {
+        inlayHints = {
+          includeInlayParameterNameHints = "all",
+        },
+      },
+    },
+  },
+  html = {
+    filetypes = { "html", "htmldjango" },
+  },
   cssls = {
     settings = {
       css = { validate = true, lint = { unknownAtRules = "ignore" } },
@@ -145,7 +131,10 @@ local servers = {
         runtime = { version = "LuaJIT" },
         diagnostics = { globals = { "vim" } },
         workspace = {
-          library = vim.api.nvim_get_runtime_file("", true),
+          library = {
+            vim.env.VIMRUNTIME,
+            vim.fn.stdpath("config") .. "/lua",
+          },
           checkThirdParty = false,
         },
         telemetry = { enable = false },
@@ -155,21 +144,15 @@ local servers = {
 }
 
 for name, config in pairs(servers) do
-  config.capabilities = vim.tbl_deep_extend("force", capabilities, config.capabilities or {})
-  if vim.lsp.config then
-    vim.lsp.config(name, config)
-    vim.lsp.enable(name)
-  else
-    local ok, lspconfig = pcall(require, "lspconfig")
-    if ok then
-      lspconfig[name].setup(config)
-    end
-  end
+  config.capabilities = vim.tbl_deep_extend("force", vim.deepcopy(capabilities), config.capabilities or {})
+  vim.lsp.config(name, config)
+  vim.lsp.enable(name)
 end
 
--- Изоляция bqls (BigQuery LSP), чтобы он не падал на обычных .sql файлах
-if vim.lsp and vim.lsp.config then
-  vim.lsp.config("bqls", {
-    filetypes = { "bigquery" },
-  })
-end
+vim.lsp.config("lemminx", {
+  filetypes = { "xml", "xsd", "xslt", "svg" },
+})
+
+vim.lsp.config("bqls", {
+  filetypes = { "bigquery" },
+})

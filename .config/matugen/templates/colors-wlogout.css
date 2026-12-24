@@ -1,0 +1,8 @@
+@define-color background {{colors.surface.dark.hex}};
+@define-color foreground {{colors.on_surface.dark.hex | lighten: 10.0}};
+@define-color color1 {{colors.secondary.dark.hex}};
+@define-color color2 {{colors.secondary_container.dark.hex}};
+@define-color color3 {{colors.surface_container_highest.dark.hex}};
+@define-color color4 {{colors.surface_container_highest.dark.hex}};
+@define-color color5 {{colors.surface_container_high.dark.hex}};
+@define-color color6 {{colors.surface.dark.hex}};

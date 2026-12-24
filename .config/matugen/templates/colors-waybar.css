@@ -1,0 +1,31 @@
+<* if {{ is_dark_mode }} *>
+@define-color background {{colors.on_surface.dark.hex | lighten: 10.0}};
+@define-color foreground {{colors.surface.dark.hex}};
+@define-color color0 {{colors.on_surface.dark.hex | lighten: 10.0}};
+@define-color color1 {{colors.secondary.dark.hex}};
+@define-color color2 {{colors.surface_tint.light.hex | lighten: 22.0}};
+@define-color color3 {{colors.tertiary.light.hex | lighten: 10.0}};
+@define-color color4 {{colors.surface_tint.light.hex | lighten: 9.0}};
+@define-color color5 {{colors.surface_tint.light.hex}};
+@define-color color6 {{colors.surface.dark.hex}};
+@define-color color7 {{colors.surface.dark.hex}};
+@define-color color8 {{colors.outline.dark.hex}};
+@define-color pill_bg rgba(255, 255, 255, 0.1);
+@define-color pill_ws rgba(255, 255, 255, 0.2);
+@define-color pill_hover rgba(255, 255, 255, 0.25);
+<* else *>
+@define-color background {{colors.on_surface.dark.hex | lighten: 10.0}};
+@define-color foreground {{colors.surface.dark.hex}};
+@define-color color0 {{colors.on_surface.dark.hex | lighten: 10.0}};
+@define-color color1 {{colors.secondary.dark.hex | lighten: -8.0}};
+@define-color color2 {{colors.surface_tint.light.hex | lighten: 20.0}};
+@define-color color3 {{colors.tertiary.light.hex | lighten: 10.0}};
+@define-color color4 {{colors.surface_tint.light.hex | lighten: 9.0}};
+@define-color color5 {{colors.surface_tint.light.hex}};
+@define-color color6 {{colors.surface_container_lowest.dark.hex}};
+@define-color color7 {{colors.surface.dark.hex}};
+@define-color color8 {{colors.outline.dark.hex}};
+@define-color pill_bg {{colors.surface.dark.rgba | set_alpha: 0.62}};
+@define-color pill_ws {{colors.surface.dark.rgba | set_alpha: 0.58}};
+@define-color pill_hover {{colors.surface.dark.rgba | set_alpha: 0.72}};
+<* endif *>
