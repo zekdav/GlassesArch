@@ -47,11 +47,6 @@
         "format-critical": "{temperatureC} °C ",
         "format": "{temperatureC} °C"
     },
-    "temperature": {
-        "critical-threshold": 95,
-        "format-critical": "{temperatureC} °C ",
-        "format": "{temperatureC} °C"
-    },
     "battery": {
         "states": {
             "warning": 30,
