@@ -8,12 +8,8 @@ configuration {
 
 * {
     font: "Cantarell bold 12";
-    text-color: #ffffff;
     background-color: transparent;
-    border: 0px;
-    margin: 0px;
-    padding: 0px;
-    spacing: 0px;
+    text-color: #ffffff;
     highlight: none;
 }
 
@@ -22,8 +18,8 @@ window {
     anchor: center;
     width: 450px;
     border-radius: 28px;
-    background-color: rgba(255, 255, 255, 0.18);
-    border: 2px;
+    background-color: @--col6;
+    border: 1px;
     border-color: @--col2;
 }
 
@@ -52,7 +48,6 @@ entry {
 }
 
 listview {
-    background-color: transparent;
     border: 0px;
     margin: 0px;
     lines: 6;
@@ -65,14 +60,12 @@ element {
     padding: 10px 16px;
     spacing: 12px;
     border-radius: 15px;
-    background-color: transparent;
     border: 0px;
     children: [ element-icon, element-text ];
 }
 
 element normal.normal,
 element alternate.normal {
-    background-color: transparent;
     text-color: #ffffff;
 }
 
@@ -86,11 +79,9 @@ element selected.active {
 element-icon {
     size: 1.3em;
     vertical-align: 0.5;
-    background-color: transparent;
 }
 
 element-text {
     text-color: inherit;
     vertical-align: 0.5;
-    background-color: transparent;
 }

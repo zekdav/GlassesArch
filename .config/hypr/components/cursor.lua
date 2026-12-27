@@ -1,5 +1,5 @@
 hl.on("hyprland.start", function()
-	hl.exec_cmd("hyprctl setcursor Colloid-hyprcursor 24")
+	hl.exec_cmd("hyprctl setcursor Bibata-Modern-Classic 23")
 end)
 
 hl.config({

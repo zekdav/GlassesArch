@@ -10,7 +10,12 @@ hl.bind(
 )
 hl.bind(M .. " + E", hl.dsp.exec_cmd("kitty -e yazi"))
 hl.bind(M .. " + W", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/hypr/scripts/cycle_wall.sh"))
-
+hl.bind(
+	M .. " + V",
+	hl.dsp.exec_cmd(
+		[[cliphist list | wofi --dmenu --conf ~/.config/wofi/clipboard.conf --style ~/.config/wofi/clipboard.css | cliphist decode | wl-copy]]
+	)
+)
 hl.bind(M .. " + Q", hl.dsp.window.close(), { repeating = true })
 hl.bind(M .. " + SHIFT + Q", hl.dsp.exec_cmd("hyprctl activewindow | grep pid | tr -d 'pid:' | xargs kill"))
 hl.bind(M .. " + CTRL + R", hl.dsp.exec_cmd("hyprctl reload"))
@@ -49,11 +54,7 @@ hl.bind(M .. " + K", hl.dsp.layout("consume_or_expel prev"))
 hl.bind(M .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(M .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
-hl.bind(
-	M .. " + SUPER_L",
-	hl.dsp.exec_cmd("rofi -show drun -theme ~/.config/rofi/rounded-pink-dark"),
-	{ release = true }
-)
+hl.bind(M .. " + SUPER_L", hl.dsp.exec_cmd("rofi -show drun -theme ~/.config/rofi/default"), { release = true })
 hl.bind(M .. " + N", hl.dsp.exec_cmd("swaync-client -t -sw"))
 hl.bind(M .. " + Print", hl.dsp.exec_cmd('grim -g "$(slurp)" - | satty --filename -'))
 

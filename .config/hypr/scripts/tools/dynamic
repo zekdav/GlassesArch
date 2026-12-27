@@ -81,7 +81,8 @@ SEPARATOR = "    •    "
 VOLUME_HUD_DURATION = 1.5
 FEEDBACK_DURATION = 0.8
 
-IDLE_ICONS = ["󰄰", "󰄱", "󰄲", "󰄳", "󰄴", "󰄵", "󰄶", "󰄷"]
+IDLE_TEXT = "Notification Center"
+IDLE_TOOLTIP = "󰂚 SwayNC Notification Center\nClick: Open SwayNC\nScroll: Adjust Volume"
 
 APP_PRESETS = [
     (r"telegram", "", "notif-telegram", "Telegram"),
@@ -318,7 +319,6 @@ class DynamicDaemon:
         self.feedback_text = ""
         self.feedback_class = "feedback"
 
-        self.idle_tick = 0
         self.wave_idx = 0
         self.tick_count = 0
 
@@ -840,7 +840,7 @@ class DynamicDaemon:
     def ticker_worker(self):
         while self.running:
             now = time.time()
-            output_doc = {"text": "󰄰  Notification Center", "class": "idle", "tooltip": "󰂚 SwayNC Notification Center\nClick: Open SwayNC\nScroll: Adjust Volume"}
+            output_doc = {"text": IDLE_TEXT, "class": "idle", "tooltip": IDLE_TOOLTIP}
 
             with self.lock:
                 if self.hud_active:
@@ -887,13 +887,11 @@ class DynamicDaemon:
                             "alt": self.media_alt,
                         }
                     else:
-                        icon = IDLE_ICONS[int(self.idle_tick / 2) % len(IDLE_ICONS)]
                         output_doc = {
-                            "text": f"{icon}  Notification Center",
+                            "text": IDLE_TEXT,
                             "class": "idle",
-                            "tooltip": "󰂚 SwayNC Notification Center\nClick: Open SwayNC\nScroll: Adjust Volume"
+                            "tooltip": IDLE_TOOLTIP,
                         }
-                        self.idle_tick += 1
 
             self.broadcast_payload(output_doc)
             time.sleep(SCROLL_INTERVAL)
@@ -916,13 +914,13 @@ class DynamicDaemon:
                     os.remove(SOCKET_PATH)
                 except Exception:
                     pass
-            self.broadcast_payload({"text": "󰄰  Notification Center", "class": "idle", "tooltip": ""})
+            self.broadcast_payload({"text": IDLE_TEXT, "class": "idle", "tooltip": ""})
             sys.exit(0)
 
         signal.signal(signal.SIGINT, handle_signal)
         signal.signal(signal.SIGTERM, handle_signal)
 
-        self.broadcast_payload({"text": "󰄰  Notification Center", "class": "idle", "tooltip": "󰂚 SwayNC Notification Center\nClick: Open SwayNC\nScroll: Adjust Volume"})
+        self.broadcast_payload({"text": IDLE_TEXT, "class": "idle", "tooltip": IDLE_TOOLTIP})
 
         threads = [
             threading.Thread(target=self.mpris_worker, daemon=True),

@@ -1,15 +1,17 @@
 * {
-    bg-col: #101418E6;
-    fg-col: #fdfdfe;
-    border-col: #e0e2e81A;
-    sel-bg: #387aaf80;
-    --col0: #f7f9ff;
---col1: #b9c8da;
-    --col2: #5e9bcb;
-    sel-grad: linear-gradient(45deg, #5e9bcb, #b9c8da);
+    bg-col: #131318E6;
+    fg-col: #fefeff;
+    border-col: #e4e1e91A;
+    sel-bg: #6a71aa80;
+    --col0: #fbf8ff;
+--col1: #c4c4dd;
+    --col2: #9499c2;
+    sel-grad: linear-gradient(45deg, #9499c2, #c4c4dd);
 
-    --col3: #806e97;
-    --col4: #387aaf;
-    --col5: #2d628c;
-    --col8: #8c9198;
+    --col3: #966886;
+    --col4: #6a71aa;
+    --col5: #545a92;
+    --col8: #91909a;
+--col6: rgba(19, 19, 24, 0.25);
+
 }
