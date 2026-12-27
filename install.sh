@@ -260,7 +260,7 @@ sudo cp -a "$ROOT/usr/share/sddm/themes/WhiteSur/." /usr/share/sddm/themes/White
 sudo chown -R "$ME:$ME" /usr/share/sddm/themes/WhiteSur
 printf '[Theme]\nCurrent=WhiteSur\n' | sudo tee /etc/sddm.conf.d/theme.conf >/dev/null
 
-hyprpm_out="$(hyprpm list 2>/dev/null || true)"
+hyprpm_out="$(hyprpm list 2>/dev/null | sed -r 's/\x1B\[[0-9;]*[mK]//g' || true)"
 need_reload=0
 if ! grep -q "Plugin hyprglass" <<<"$hyprpm_out" || ! grep -q "Plugin scrolloverview" <<<"$hyprpm_out"; then
 	hyprpm update

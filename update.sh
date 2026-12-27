@@ -431,7 +431,7 @@ changed_paths = set()
 backup_used = False
 
 def backup_existing(rel: str):
-    nonlocal backup_used
+    global backup_used
     dest = os.path.join(home, rel)
     if not (os.path.lexists(dest)):
         return
@@ -693,9 +693,10 @@ sync_plugins_and_nvim() {
 	NEED_HYPRPM_RELOAD=0
 	if command -v hyprpm >/dev/null 2>&1; then
 		local hyprpm_out
-		hyprpm_out="$(hyprpm list 2>/dev/null || true)"
+		hyprpm_out="$(hyprpm list 2>/dev/null | sed -r 's/\x1B\[[0-9;]*[mK]//g' || true)"
 		if (( FORCE_PLUGINS )) || ! grep -q "Plugin hyprglass" <<<"$hyprpm_out" || ! grep -q "Plugin scrolloverview" <<<"$hyprpm_out"; then
 			echo "==> Updating hyprpm plugins..."
+			ensure_sudo
 			hyprpm update
 			if ! grep -q "Plugin hyprglass" <<<"$hyprpm_out"; then
 				{ yes || true; } | hyprpm add https://github.com/hyprnux/hyprglass
@@ -704,13 +705,15 @@ sync_plugins_and_nvim() {
 				{ yes || true; } | hyprpm add https://github.com/yayuuu/hyprland-scroll-overview.git
 			fi
 			NEED_HYPRPM_RELOAD=1
-			hyprpm_out="$(hyprpm list 2>/dev/null || true)"
+			hyprpm_out="$(hyprpm list 2>/dev/null | sed -r 's/\x1B\[[0-9;]*[mK]//g' || true)"
 		fi
 		if ! grep -A1 "Plugin hyprglass" <<<"$hyprpm_out" | grep -q "enabled: true"; then
+			ensure_sudo
 			hyprpm enable hyprglass >/dev/null 2>&1 || true
 			NEED_HYPRPM_RELOAD=1
 		fi
 		if ! grep -A1 "Plugin scrolloverview" <<<"$hyprpm_out" | grep -q "enabled: true"; then
+			ensure_sudo
 			hyprpm enable scrolloverview >/dev/null 2>&1 || true
 			NEED_HYPRPM_RELOAD=1
 		fi
