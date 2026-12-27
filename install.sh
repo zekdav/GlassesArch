@@ -31,8 +31,8 @@ trap cleanup EXIT
 pacman_pkgs=(
 	base-devel git
 	hyprland hypridle hyprlock hyprsunset hyprpm hyprland-qt-support xdg-desktop-portal-hyprland
-	polkit-gnome wl-clipboard libnotify grim slurp satty brightnessctl
-	waybar rofi kitty swaync matugen starship zsh yazi neovim
+	polkit-gnome wl-clipboard cliphist libnotify grim slurp satty brightnessctl
+	waybar rofi wofi kitty swaync matugen starship zsh yazi neovim
 	pipewire pipewire-alsa pipewire-pulse wireplumber pavucontrol playerctl
 	networkmanager nm-connection-editor bluez bluez-utils blueman lm_sensors
 	ffmpeg imagemagick socat python psmisc
@@ -97,9 +97,9 @@ shopt -u dotglob nullglob
 backup_item "$HOME/.zshrc" ".zshrc"
 cp -a "$ROOT/.zshrc" "$HOME/.zshrc"
 
-sed -i "s|/home/zek|$HOME|g" "$HOME/.config/swaync/config.json"
+sed -i "s|/home/zek|$HOME|g" "$HOME/.config/swaync/config.json" "$HOME/.config/wofi/clipboard.conf" "$HOME/.config/wofi/clipboard.css"
 rm -rf "$HOME/.config/hypr/scripts/tools/__pycache__"
-chmod +x "$HOME/.config/hypr/scripts/"*.sh "$HOME/.config/hypr/scripts/tools/"{dynamic,expand,notif,start_dyn}
+chmod +x "$HOME/.config/hypr/scripts/"*.sh "$HOME/.config/hypr/scripts/tools/"{dynamic,expand,notif,start_dyn} "$HOME/.config/wofi/"*.sh
 
 python3 - "$HOME/.config/hypr/components/monitors.lua" <<'PY'
 import glob, json, os, re, struct, subprocess, sys

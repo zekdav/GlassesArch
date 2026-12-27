@@ -1,25 +1,8 @@
-/* 
-   Matugen Rofi Template (iOS Glass)
-   Автоматически генерируется из обоев
-*/
-
 * {
-    /* Основной фон: берем цвет поверхности (surface) и делаем его полупрозрачным (0.6 = 60%) */
-    /* Если обои розовые, это будет нежно-розовый цвет */
     background: {{colors.surface.default.rgba | set_alpha: 0.6}};
-
-    /* Фон ввода (потемнее/понасыщеннее) */
     background-alt: {{colors.surface_container_high.default.rgba | set_alpha: 0.4}};
-
-    /* Цвет текста */
     foreground: {{colors.on_surface.default.hex}};
-    
-    /* Цвет выделенного элемента (акцентный цвет обоев) */
     selected: {{colors.primary.default.rgba | set_alpha: 0.8}};
-    
-    /* Текст на выделенном элементе (для контраста) */
     active-foreground: {{colors.on_primary.default.hex}};
-    
-    /* Граница (тонкая белая линия для эффекта стекла) */
     border-color: rgba(255, 255, 255, 0.15);
 }
